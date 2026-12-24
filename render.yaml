@@ -1,0 +1,93 @@
+services:
+  - type: web
+    name: tomato-live-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci && npm run build
+    startCommand: npm run migrate && npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tomato-live-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: tomato-live-redis
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PAYMENT_WEBHOOK_SECRET
+        value: whsec_aiopen_r2_test
+      - key: ENABLE_EVAL_HOOKS
+        value: "true"
+      - key: RUN_EMBEDDED_WORKER
+        value: "false"
+      - key: CORS_ORIGIN
+        sync: false
+
+  - type: worker
+    name: tomato-live-worker
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start:worker
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tomato-live-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: tomato-live-redis
+          property: connectionString
+      - key: JWT_SECRET
+        fromService:
+          type: web
+          name: tomato-live-api
+          envVarKey: JWT_SECRET
+      - key: PAYMENT_WEBHOOK_SECRET
+        fromService:
+          type: web
+          name: tomato-live-api
+          envVarKey: PAYMENT_WEBHOOK_SECRET
+      - key: RUN_EMBEDDED_WORKER
+        value: "false"
+      - key: DISPATCH_OFFER_TTL_SECONDS
+        value: "30"
+      - key: RIDER_STALE_LOCATION_SECONDS
+        value: "60"
+
+  - type: web
+    name: tomato-live-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        fromService:
+          type: web
+          name: tomato-live-api
+          property: host
+
+  - type: redis
+    name: tomato-live-redis
+    plan: free
+    maxmemoryPolicy: noeviction
+
+databases:
+  - name: tomato-live-db
+    plan: free
+    databaseName: tomato_live
+    user: tomato

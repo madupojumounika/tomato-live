@@ -1,0 +1,105 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+  body {
+    background: radial-gradient(circle at 12% 8%, rgba(229, 72, 54, 0.11), transparent 36%),
+      radial-gradient(circle at 86% 12%, rgba(23, 175, 192, 0.10), transparent 40%),
+      #070913;
+    color: #f8fafc;
+    min-height: 100vh;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+}
+
+@keyframes subtleFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.animate-float-slow {
+  animation: subtleFloat 5.5s ease-in-out infinite;
+}
+
+.tl-card {
+  border-radius: 1.125rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(17, 22, 41, 0.9);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 16px 40px rgba(3, 6, 16, 0.6);
+  transition: border-color 180ms ease, box-shadow 220ms ease, transform 220ms ease;
+}
+
+.tl-card-interactive:hover {
+  border-color: rgba(229, 72, 54, 0.45);
+  box-shadow: 0 20px 48px rgba(3, 6, 16, 0.8), 0 0 24px rgba(229, 72, 54, 0.12);
+}
+
+.tl-logo-text {
+  color: #ffffff;
+}
+
+.tl-kpi-label {
+  color: #94a3b8;
+}
+
+.tl-kpi-value {
+  color: #ffffff;
+}
+
+.tl-secondary-btn {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f1f5f9;
+}
+
+.tl-secondary-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.tl-empty-title {
+  color: #ffffff;
+}
+
+.tl-empty-desc {
+  color: #94a3b8;
+}
+
+.leaflet-container {
+  background: #090e1c !important;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #11182c !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(23, 175, 192, 0.4);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #070913;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}

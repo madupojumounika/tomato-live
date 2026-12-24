@@ -1,0 +1,66 @@
+export type UserRole = 'CUSTOMER' | 'RESTAURANT' | 'RIDER' | 'ADMIN';
+
+export type OrderStatus =
+  | 'PLACED'
+  | 'CREATED'
+  | 'PAYMENT_PENDING'
+  | 'CONFIRMED'
+  | 'ACCEPTED'
+  | 'PREPARING'
+  | 'READY'
+  | 'DISPATCHING'
+  | 'RIDER_ASSIGNED'
+  | 'PICKED_UP'
+  | 'ON_THE_WAY'
+  | 'DELIVERED'
+  | 'CANCELLED';
+
+export type PaymentStatus = 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED';
+
+export type RiderStatus = 'ONLINE' | 'OFFLINE' | 'BUSY';
+
+export type OfferStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'EXPIRED' | 'CANCELLED';
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  name: string;
+  role: UserRole;
+  riderId?: string | null;
+}
+
+export const ORDER_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
+  PLACED: ['PAYMENT_PENDING', 'CONFIRMED', 'ACCEPTED', 'PREPARING', 'CANCELLED'],
+  CREATED: ['PLACED', 'PAYMENT_PENDING', 'CONFIRMED', 'ACCEPTED', 'CANCELLED'],
+  PAYMENT_PENDING: ['CONFIRMED', 'ACCEPTED', 'CANCELLED'],
+  CONFIRMED: ['ACCEPTED', 'PREPARING', 'CANCELLED'],
+  ACCEPTED: ['PREPARING', 'READY', 'CANCELLED'],
+  PREPARING: ['READY', 'CANCELLED'],
+  READY: ['DISPATCHING', 'RIDER_ASSIGNED', 'PICKED_UP', 'CANCELLED'],
+  DISPATCHING: ['RIDER_ASSIGNED', 'PICKED_UP', 'CANCELLED'],
+  RIDER_ASSIGNED: ['PICKED_UP', 'DISPATCHING', 'CANCELLED'],
+  PICKED_UP: ['ON_THE_WAY', 'DELIVERED'],
+  ON_THE_WAY: ['DELIVERED'],
+  DELIVERED: [],
+  CANCELLED: []
+};
+
+export const ROLE_ALLOWED_TARGET_STATUSES: Record<UserRole, OrderStatus[]> = {
+  CUSTOMER: ['CANCELLED'],
+  RESTAURANT: ['ACCEPTED', 'PREPARING', 'READY', 'CANCELLED'],
+  RIDER: ['PICKED_UP', 'ON_THE_WAY', 'DELIVERED'],
+  ADMIN: [
+    'PLACED',
+    'PAYMENT_PENDING',
+    'CONFIRMED',
+    'ACCEPTED',
+    'PREPARING',
+    'READY',
+    'DISPATCHING',
+    'RIDER_ASSIGNED',
+    'PICKED_UP',
+    'ON_THE_WAY',
+    'DELIVERED',
+    'CANCELLED'
+  ]
+};
