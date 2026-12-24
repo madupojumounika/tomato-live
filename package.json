@@ -10,6 +10,7 @@
     "build": "npm --prefix backend run build && npm --prefix frontend run build",
     "migrate": "npm --prefix backend run migrate",
     "seed": "npm --prefix backend run seed",
+    "seed:catalog": "npm --prefix backend run seed:catalog",
     "test": "npm --prefix backend test",
     "sim:load": "npm --prefix backend run sim:load"
   }
