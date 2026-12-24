@@ -13,7 +13,7 @@ const registerSchema = z.object({
   password: z.string().min(8),
   name: z.string().min(2).max(120),
   phone: z.string().min(6).max(24).optional(),
-  role: z.enum(['CUSTOMER', 'RESTAURANT', 'RIDER']).default('CUSTOMER'),
+  role: z.enum(['CUSTOMER', 'RESTAURANT', 'RIDER', 'ADMIN']).default('CUSTOMER'),
   vehicleType: z.enum(['SCOOTER', 'MOTORCYCLE', 'E_BIKE', 'CAR']).optional(),
   capacity: z.number().int().min(1).max(5).optional(),
   restaurantName: z.string().min(2).max(120).optional(),
