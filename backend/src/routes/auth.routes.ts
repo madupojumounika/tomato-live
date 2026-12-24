@@ -57,7 +57,7 @@ authRouter.post('/register', async (req, res, next) => {
       if (body.role === 'RIDER') {
         const riderRes = await client.query<{ id: string }>(
           `INSERT INTO riders (user_id, vehicle_type, status, capacity, last_lat, last_lng, last_location_at, location_source)
-           VALUES ($1, $2, 'OFFLINE', $3, $4, $5, CASE WHEN $4 IS NOT NULL THEN NOW() ELSE NULL END, 'REGISTRATION')
+           VALUES ($1, $2, 'OFFLINE', $3, $4::double precision, $5::double precision, CASE WHEN $4::double precision IS NOT NULL THEN NOW() ELSE NULL END, 'REGISTRATION')
            RETURNING id`,
           [
             user.id,
@@ -69,22 +69,24 @@ authRouter.post('/register', async (req, res, next) => {
         );
         riderId = riderRes.rows[0].id;
       } else if (body.role === 'RESTAURANT') {
+        const restName = body.restaurantName ?? `${body.name}'s Kitchen`;
         const restRes = await client.query<{ id: string }>(
           `INSERT INTO restaurants (owner_user_id, name, address, lat, lng)
            VALUES ($1, $2, $3, $4, $5)
            RETURNING id`,
           [
             user.id,
-            body.restaurantName ?? `${body.name}'s Kitchen`,
+            restName,
             body.restaurantAddress ?? 'Hyderabad Central',
             body.lat ?? 17.4126,
             body.lng ?? 78.4482
           ]
         );
         restaurantId = restRes.rows[0].id;
+        return { user, riderId, restaurantId, restaurants: [{ id: restaurantId, name: restName }] };
       }
 
-      return { user, riderId, restaurantId };
+      return { user, riderId, restaurantId, restaurants: [] as Array<{ id: string; name: string }> };
     });
 
     const token = signAuthToken({
@@ -104,7 +106,8 @@ authRouter.post('/register', async (req, res, next) => {
         name: created.user.name,
         role: created.user.role,
         riderId: created.riderId,
-        restaurantId: created.restaurantId
+        restaurantId: created.restaurantId,
+        restaurants: created.restaurants
       }
     });
   } catch (err) {
