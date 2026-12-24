@@ -1,4 +1,4 @@
-import { Worker } from 'bullmq';
+import { Job, Worker } from 'bullmq';
 import { fileURLToPath } from 'node:url';
 import { env } from './config/env.js';
 import { pool } from './db/pool.js';
@@ -17,6 +17,21 @@ import {
 import { processOutboxBatch } from './workers/outbox.relay.js';
 import { logger } from './utils/logger.js';
 
+export interface DispatchJobData {
+  orderId: string;
+  attempt?: number;
+}
+
+export interface OfferExpiryJobData {
+  offerId: string;
+}
+
+type DispatchJobResult = Awaited<ReturnType<typeof dispatchOrder>>;
+
+interface OfferExpiryJobResult {
+  expired: boolean;
+}
+
 export interface WorkerHandle {
   stop: () => Promise<void>;
 }
@@ -25,9 +40,9 @@ export async function startBackgroundWorkers(): Promise<WorkerHandle> {
   let isShuttingDown = false;
   logger.info('Starting Tomato Live background workers (outbox, dispatch, expiry, offline-detector)');
 
-  const dispatchWorker = new Worker<{ orderId: string; attempt?: number }>(
+  const dispatchWorker = new Worker<DispatchJobData, DispatchJobResult>(
     DISPATCH_QUEUE_NAME,
-    async (job) => {
+    async (job: Job<DispatchJobData, DispatchJobResult>) => {
       const result = await dispatchOrder(job.data.orderId, job.data.attempt ?? 1);
       logger.info({ jobId: job.id, orderId: job.data.orderId, result }, 'Dispatch job processed');
       return result;
@@ -35,9 +50,9 @@ export async function startBackgroundWorkers(): Promise<WorkerHandle> {
     { connection: getBullConnection(), concurrency: 10 }
   );
 
-  const expiryWorker = new Worker<{ offerId: string }>(
+  const expiryWorker = new Worker<OfferExpiryJobData, OfferExpiryJobResult>(
     OFFER_EXPIRY_QUEUE_NAME,
-    async (job) => {
+    async (job: Job<OfferExpiryJobData, OfferExpiryJobResult>) => {
       const expired = await expireOfferAndReassign(job.data.offerId);
       logger.info({ jobId: job.id, offerId: job.data.offerId, expired }, 'Offer expiry check');
       return { expired };
@@ -45,10 +60,10 @@ export async function startBackgroundWorkers(): Promise<WorkerHandle> {
     { connection: getBullConnection(), concurrency: 10 }
   );
 
-  dispatchWorker.on('failed', (job, err) => {
+  dispatchWorker.on('failed', (job: Job<DispatchJobData, DispatchJobResult> | undefined, err: Error) => {
     logger.error({ jobId: job?.id, err }, 'Dispatch worker job failed');
   });
-  expiryWorker.on('failed', (job, err) => {
+  expiryWorker.on('failed', (job: Job<OfferExpiryJobData, OfferExpiryJobResult> | undefined, err: Error) => {
     logger.error({ jobId: job?.id, err }, 'Offer expiry worker job failed');
   });
 

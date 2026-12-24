@@ -44,11 +44,16 @@ const envSchema = z.object({
   CLOUDINARY_API_SECRET: z.string().optional().default('')
 });
 
-const parsed = envSchema.safeParse(process.env);
-if (!parsed.success) {
-  console.error('Invalid environment configuration:', parsed.error.flatten().fieldErrors);
-  process.exit(1);
+export type Env = z.infer<typeof envSchema>;
+
+function loadEnv(): Env {
+  const parsed = envSchema.safeParse(process.env);
+  if (!parsed.success) {
+    console.error('Invalid environment configuration:', parsed.error.flatten().fieldErrors);
+    process.exit(1);
+    throw new Error('Invalid environment configuration');
+  }
+  return parsed.data;
 }
 
-export const env = parsed.data;
-export type Env = typeof env;
+export const env: Env = loadEnv();
